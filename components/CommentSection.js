@@ -11,7 +11,7 @@ import {
   FlatList,
   StyleSheet,
 } from "react-native";
-import Pic from "../assets/Pic.jpeg"; // your avatar (User1)
+import Pic from "../assets/P2.jpg"; // your avatar (User1)
 
 export default function CommentSection() {
   const [commentText, setCommentText] = useState("");
@@ -22,7 +22,7 @@ export default function CommentSection() {
 
     const newComment = {
       id: Date.now().toString(),
-      user: "User1",
+      user: "rusel",
       avatar: Pic,
       text: commentText.trim(),
     };
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#262626",
     borderRadius: 25,
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     paddingHorizontal: 10,
-    color: "#000",
+    color: "white",
   },
   button: { paddingHorizontal: 8 },
   buttonText: { color: "#007BFF", fontWeight: "bold" },

@@ -1,6 +1,4 @@
-//folder - components
-//PostList.js
-
+// PostList.js
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -11,6 +9,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import CommentSection from "./CommentSection";
 
 const { width } = Dimensions.get("window");
@@ -34,9 +33,7 @@ export default function PostList({ posts }) {
       posts.forEach((p) => {
         if (!next[p.id]) {
           next[p.id] = {
-            liked: false,
             hearts: false,
-            likesCount: 0,
             heartsCount: 0,
           };
         }
@@ -44,21 +41,6 @@ export default function PostList({ posts }) {
       return next;
     });
   }, [posts]);
-
-  const toggleLike = (postId) => {
-    setReactions((prev) => {
-      const post = prev[postId];
-      const newLiked = !post.liked;
-      return {
-        ...prev,
-        [postId]: {
-          ...post,
-          liked: newLiked,
-          likesCount: Math.max(0, post.likesCount + (newLiked ? 1 : -1)),
-        },
-      };
-    });
-  };
 
   const toggleHeart = (postId) => {
     setReactions((prev) => {
@@ -79,9 +61,7 @@ export default function PostList({ posts }) {
     ({ item }) => {
       const r =
         reactions[item.id] || {
-          liked: false,
           hearts: false,
-          likesCount: 0,
           heartsCount: 0,
         };
 
@@ -94,10 +74,13 @@ export default function PostList({ posts }) {
                 source={typeof item.avatar === "string" ? { uri: item.avatar } : item.avatar}
                 style={styles.avatar}
               />
-              <View>
+              <View style={styles.userInfo}>
                 <Text style={styles.user}>{item.user}</Text>
                 <Text style={styles.time}>{timeAgo(item.timestamp)}</Text>
               </View>
+              <TouchableOpacity style={styles.moreButton}>
+                <Ionicons name="ellipsis-horizontal" size={16} color="#A8A8A8" />
+              </TouchableOpacity>
             </View>
 
             {/* 🧠 Content */}
@@ -113,23 +96,40 @@ export default function PostList({ posts }) {
               />
             )}
 
-            {/* ❤️ Reactions */}
-            <View style={styles.reactionRow}>
-              <TouchableOpacity onPress={() => toggleLike(item.id)} style={styles.reactionButton}>
-                <Text style={[styles.reactionText, r.liked && styles.likedText]}>
-                  👍 {r.likesCount}
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity onPress={() => toggleHeart(item.id)} style={styles.reactionButton}>
-                <Text style={[styles.reactionText, r.hearts && styles.heartedText]}>
-                  ❤️ {r.heartsCount}
-                </Text>
-              </TouchableOpacity>
-
-              <View style={styles.reactionButton}>
-                <Text style={styles.reactionText}>💬 Comment</Text>
+            {/* ❤️ Stats */}
+            <View style={styles.statsRow}>
+              <View style={styles.reactionStats}>
+                {r.heartsCount > 0 && (
+                  <Text style={styles.statsText}>{r.heartsCount.toLocaleString()} hearts</Text>
+                )}
               </View>
+            </View>
+
+            {/* 📱 Action Buttons */}
+            <View style={styles.actionRow}>
+              <TouchableOpacity 
+                onPress={() => toggleHeart(item.id)} 
+                style={styles.actionButton}
+              >
+                <Ionicons 
+                  name={r.hearts ? "heart" : "heart-outline"} 
+                  size={24} 
+                  color={r.hearts ? "#FF3040" : "#FFFFFF"} 
+                />
+                <Text style={[styles.actionText, r.hearts && styles.activeActionText]}>
+                  Love
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.actionButton}>
+                <Ionicons name="chatbubble-outline" size={22} color="#FFFFFF" />
+                <Text style={styles.actionText}>Comment</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity style={styles.actionButton}>
+                <Ionicons name="paper-plane-outline" size={22} color="#FFFFFF" />
+                <Text style={styles.actionText}>Share</Text>
+              </TouchableOpacity>
             </View>
 
             {/* 💬 Comments */}
@@ -157,59 +157,111 @@ export default function PostList({ posts }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
+  container: { 
+    flex: 1, 
+    backgroundColor: "#000000" 
+  },
   listContent: {
-    paddingVertical: 10,
-    paddingHorizontal: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 8,
     paddingBottom: 120,
   },
-  postWrapper: { paddingHorizontal: 0 },
+  postWrapper: { 
+    paddingHorizontal: 4 
+  },
   postCard: {
-    backgroundColor: "#f9f9f9",
-    marginVertical: 8,
+    backgroundColor: "#121212",
+    marginVertical: 6,
     borderRadius: 12,
     padding: 16,
     alignSelf: "stretch",
+    borderWidth: 1,
+    borderColor: "#262626",
     shadowColor: "#000",
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.3,
     shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 3,
-    elevation: 2,
+    shadowRadius: 4,
+    elevation: 3,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 12,
   },
   avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    marginRight: 10,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    marginRight: 12,
+    borderWidth: 1,
+    borderColor: "#363636",
   },
-  user: { fontWeight: "bold", fontSize: 16, color: "#222" },
-  time: { fontSize: 12, color: "#888" },
-  content: { marginBottom: 8, fontSize: 14, color: "#333" },
+  userInfo: {
+    flex: 1,
+  },
+  user: { 
+    fontWeight: "600", 
+    fontSize: 14, 
+    color: "#FFFFFF",
+    marginBottom: 2,
+  },
+  time: { 
+    fontSize: 12, 
+    color: "#A8A8A8" 
+  },
+  moreButton: {
+    padding: 4,
+  },
+  content: { 
+    marginBottom: 12, 
+    fontSize: 14, 
+    color: "#FFFFFF",
+    lineHeight: 18,
+  },
   postImage: {
     width: "100%",
-    height: width * 0.55,
-    borderRadius: 10,
-    marginBottom: 10,
+    height: width * 0.8,
+    borderRadius: 8,
+    marginBottom: 12,
     resizeMode: "cover",
+    backgroundColor: "#262626",
   },
-  reactionRow: {
-    flexDirection: "row",
-    justifyContent: "space-around",
-    marginVertical: 10,
-    borderTopWidth: 1,
-    borderTopColor: "#ddd",
-    paddingTop: 10,
+  statsRow: {
+    marginBottom: 8,
   },
-  reactionButton: {
+  reactionStats: {
     flexDirection: "row",
     alignItems: "center",
   },
-  reactionText: { fontSize: 14, color: "#555" },
-  likedText: { color: "#007BFF", fontWeight: "700" },
-  heartedText: { color: "#FF3B3B", fontWeight: "700" },
+  statsText: { 
+    fontSize: 13, 
+    color: "#A8A8A8",
+    fontWeight: "500",
+  },
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: "#262626",
+    borderBottomWidth: 1,
+    borderBottomColor: "#262626",
+    paddingVertical: 8,
+  },
+  actionButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  actionText: { 
+    fontSize: 12, 
+    color: "#A8A8A8",
+    marginLeft: 6,
+    fontWeight: "500",
+  },
+  activeActionText: {
+    color: "#FF3040",
+    fontWeight: "600",
+  },
 });

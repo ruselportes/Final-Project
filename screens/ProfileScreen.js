@@ -84,7 +84,7 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
   };
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.contentContainer}>
       {/* Profile Header */}
       <View style={styles.header}>
         <View style={styles.avatarContainer}>
@@ -92,7 +92,7 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
             <Image source={{ uri: profilePic }} style={styles.avatar} />
           ) : (
             <View style={styles.avatarPlaceholder}>
-              <Ionicons name="person" size={50} color="#666" />
+              <Ionicons name="person" size={50} color="#A8A8A8" />
             </View>
           )}
           
@@ -103,17 +103,33 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
         
         <Text style={styles.username}>{currentUser?.username}</Text>
         <Text style={styles.email}>{currentUser?.email}</Text>
+        
+        {/* Stats Row */}
+        <View style={styles.statsContainer}>
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statLabel}>Posts</Text>
+          </View>
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statLabel}>Followers</Text>
+          </View>
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>0</Text>
+            <Text style={styles.statLabel}>Following</Text>
+          </View>
+        </View>
       </View>
 
       {/* Action Buttons */}
       <View style={styles.actions}>
         <TouchableOpacity style={styles.actionButton} onPress={takeSelfie}>
-          <Ionicons name="camera-outline" size={24} color="#007AFF" />
+          <Ionicons name="camera-outline" size={24} color="#0095F6" />
           <Text style={styles.actionText}>Take Selfie</Text>
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.actionButton} onPress={pickFromGallery}>
-          <Ionicons name="image-outline" size={24} color="#007AFF" />
+          <Ionicons name="image-outline" size={24} color="#0095F6" />
           <Text style={styles.actionText}>Choose from Gallery</Text>
         </TouchableOpacity>
       </View>
@@ -130,13 +146,16 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: '#000000',
+  },
+  contentContainer: {
+    flexGrow: 1,
   },
   header: {
     alignItems: 'center',
     padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#262626',
   },
   avatarContainer: {
     position: 'relative',
@@ -146,62 +165,91 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
+    borderWidth: 2,
+    borderColor: '#363636',
   },
   avatarPlaceholder: {
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: '#262626',
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#363636',
   },
   cameraButton: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#007AFF',
+    backgroundColor: '#0095F6',
     width: 40,
     height: 40,
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: '#000000',
   },
   username: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#FFFFFF',
     marginBottom: 5,
   },
   email: {
     fontSize: 16,
-    color: '#666',
+    color: '#A8A8A8',
+    marginBottom: 20,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    width: '100%',
+    paddingHorizontal: 20,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  statLabel: {
+    fontSize: 14,
+    color: '#A8A8A8',
+    marginTop: 4,
   },
   actions: {
-padding: 20,
+    padding: 20,
   },
   actionButton: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
-    backgroundColor: '#f8f8f8',
+    backgroundColor: '#262626',
     borderRadius: 10,
     marginBottom: 10,
+    borderWidth: 1,
+    borderColor: '#363636',
   },
   actionText: {
     marginLeft: 15,
     fontSize: 16,
-    color: '#333',
+    color: '#FFFFFF',
+    fontWeight: '500',
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 15,
-    backgroundColor: '#fff',
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    backgroundColor: '#000000',
+    borderTopWidth: 0.5,
+    borderTopColor: '#262626',
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#262626',
     marginTop: 20,
   },
   logoutText: {

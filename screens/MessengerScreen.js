@@ -1,5 +1,5 @@
 // screens/MessengerScreen.js
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect} from "react";
 import {
   View,
   Text,
@@ -10,27 +10,29 @@ import {
   StyleSheet,
   ScrollView,
   StatusBar,
+  KeyboardAvoidingView,Platform
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ChatScreen from "../components/ChatScreen";
 import { getAllUsers, getConversations } from "../utils/db";
 
 // Local pictures (fallback)
-import Pic from "../assets/Pic.jpeg";
+import Pic from "../assets/P2.jpg";
 
 export default function MessengerScreen({ currentUser }) {
   const [selectedChat, setSelectedChat] = useState(null);
   const [search, setSearch] = useState("");
-  const [isDark, setIsDark] = useState(false);
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const theme = {
-    background: isDark ? "#0D0D0D" : "#F9FAFB",
-    card: isDark ? "#1A1A1A" : "#FFFFFF",
-    text: isDark ? "#E5E5E5" : "#1C1C1E",
-    placeholder: isDark ? "#999" : "#888",
-    accent: "#007AFF",
+    background: "#000000",
+    card: "#121212",
+    text: "#FFFFFF",
+    placeholder: "#A8A8A8",
+    accent: "#0095F6",
+    border: "#262626",
+    secondaryText: "#E5E5E5",
   };
 
   useEffect(() => {
@@ -123,7 +125,7 @@ export default function MessengerScreen({ currentUser }) {
       <ChatScreen
         user={selectedChat}
         goBack={() => setSelectedChat(null)}
-        isDark={isDark}
+        isDark={true}
         currentUser={currentUser}
       />
     );
@@ -140,40 +142,50 @@ export default function MessengerScreen({ currentUser }) {
   }
 
   return (
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: theme.background }]}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
+    >
     <View style={[styles.container, { backgroundColor: theme.background }]}>
       <StatusBar
-        barStyle={isDark ? "light-content" : "dark-content"}
+        barStyle="light-content"
         backgroundColor={theme.background}
+        translucent={false}
       />
 
       {/* Header */}
-      <View style={[styles.header, { backgroundColor: theme.background }]}>
-        <Text style={[styles.title, { color: theme.text }]}>Messenger</Text>
-        <TouchableOpacity onPress={() => setIsDark(!isDark)}>
-          <Ionicons
-            name={isDark ? "sunny-outline" : "moon-outline"}
-            size={24}
-            color={theme.text}
-          />
-        </TouchableOpacity>
+      <View style={[styles.header, { backgroundColor: theme.background, borderBottomColor: theme.border }]}>
+        <Text style={[styles.title, { color: theme.text }]}>Messages</Text>
+        <View style={styles.headerIcons}>
+          <TouchableOpacity style={styles.iconButton}>
+            <Ionicons name="videocam-outline" size={24} color={theme.text} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.iconButton}>
+            <Ionicons name="create-outline" size={24} color={theme.text} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Search bar */}
       <View
         style={[
           styles.searchBar,
-          { backgroundColor: theme.card, shadowColor: theme.text },
+          { 
+            backgroundColor: theme.card, 
+            borderColor: theme.border,
+          },
         ]}
       >
         <Ionicons
           name="search"
           size={18}
           color={theme.placeholder}
-          style={{ marginRight: 6 }}
+          style={{ marginRight: 8 }}
         />
         <TextInput
           style={[styles.searchInput, { color: theme.text }]}
-          placeholder="Search chats..."
+          placeholder="Search"
           placeholderTextColor={theme.placeholder}
           value={search}
           onChangeText={setSearch}
@@ -181,19 +193,31 @@ export default function MessengerScreen({ currentUser }) {
       </View>
 
       {/* Chat heads */}
-      <View style={styles.headContainer}>
+      <View style={[styles.headContainer, { borderBottomColor: theme.border }]}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.headScrollContent}
         >
+          <TouchableOpacity style={styles.headItem}>
+            <View style={[styles.yourStoryHead, { borderColor: theme.border }]}>
+              <Image source={Pic} style={styles.headAvatar} />
+              <View style={styles.addStoryIcon}>
+                <Ionicons name="add-circle" size={16} color={theme.accent} />
+              </View>
+            </View>
+            <Text style={[styles.headName, { color: theme.text }]}>
+              Your story
+            </Text>
+          </TouchableOpacity>
+          
           {users.map((user) => (
             <TouchableOpacity
               key={user.id}
               style={styles.headItem}
               onPress={() => setSelectedChat(user)}
             >
-              <View>
+              <View style={[styles.headWrapper, { borderColor: user.status === "Online" ? theme.accent : theme.border }]}>
                 <Image 
                   source={user.avatar} 
                   style={styles.headAvatar} 
@@ -203,6 +227,9 @@ export default function MessengerScreen({ currentUser }) {
                   <View style={styles.unreadBadge}>
                     <Text style={styles.unreadText}>{user.unreadCount}</Text>
                   </View>
+                )}
+                {user.status === "Online" && (
+                  <View style={styles.onlineIndicator} />
                 )}
               </View>
               <Text
@@ -224,88 +251,155 @@ export default function MessengerScreen({ currentUser }) {
           <TouchableOpacity
             style={[
               styles.chatCard,
-              { backgroundColor: theme.card, shadowColor: theme.text },
+              { 
+                backgroundColor: theme.card, 
+                borderBottomColor: theme.border,
+              },
             ]}
             onPress={() => setSelectedChat(item)}
           >
-            <Image 
-              source={item.avatar} 
-              style={styles.avatar} 
-              defaultSource={Pic}
-            />
-            <View style={{ flex: 1 }}>
+            <View style={[styles.avatarWrapper, { borderColor: item.status === "Online" ? theme.accent : theme.border }]}>
+              <Image 
+                source={item.avatar} 
+                style={styles.avatar} 
+                defaultSource={Pic}
+              />
+              {item.status === "Online" && (
+                <View style={styles.onlineIndicator} />
+              )}
+            </View>
+            <View style={styles.chatContent}>
               <View style={styles.row}>
                 <Text style={[styles.name, { color: theme.text }]}>
                   {item.name || 'Unknown User'}
                 </Text>
-                <Text style={styles.time}>{item.lastTime}</Text>
+                <Text style={[styles.time, { color: theme.placeholder }]}>{item.lastTime}</Text>
               </View>
-              <Text
-                numberOfLines={1}
-                style={[styles.lastMessage, { color: theme.placeholder }]}
-              >
-                {item.lastMessage}
-              </Text>
+              <View style={styles.messageRow}>
+                <Text
+                  numberOfLines={1}
+                  style={[styles.lastMessage, { color: theme.placeholder }]}
+                >
+                  {item.lastMessage}
+                </Text>
+                {item.unreadCount > 0 && (
+                  <View style={styles.unreadBadgeSmall}>
+                    <Text style={styles.unreadText}>{item.unreadCount}</Text>
+                  </View>
+                )}
+              </View>
             </View>
-            {item.unreadCount > 0 && (
-              <View style={styles.unreadBadgeSmall}>
-                <Text style={styles.unreadText}>{item.unreadCount}</Text>
-              </View>
-            )}
           </TouchableOpacity>
         )}
-        contentContainerStyle={{ paddingBottom: 80 }}
+        contentContainerStyle={{ paddingBottom: 20 }}
         ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: theme.text }]}>
-            No users found. Register more accounts to chat!
-          </Text>
+          <View style={styles.emptyContainer}>
+            <Ionicons name="chatbubble-ellipses-outline" size={64} color={theme.placeholder} />
+            <Text style={[styles.emptyText, { color: theme.text }]}>
+              No messages yet
+            </Text>
+            <Text style={[styles.emptySubtext, { color: theme.placeholder }]}>
+              Start a conversation with someone
+            </Text>
+          </View>
         }
       />
     </View>
+  </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { 
+    flex: 1,
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
   },
-  title: { fontSize: 28, fontWeight: "700" },
+  title: { 
+    fontSize: 24, 
+    fontWeight: "700",
+    letterSpacing: -0.5,
+  },
+  headerIcons: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  iconButton: {
+    padding: 6,
+    marginLeft: 12,
+  },
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    marginHorizontal: 20,
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    elevation: 2,
-    marginBottom: 6,
+    marginHorizontal: 16,
+    marginVertical: 12,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
   },
-  searchInput: { flex: 1, fontSize: 15 },
+  searchInput: { 
+    flex: 1, 
+    fontSize: 16,
+    paddingVertical: 2,
+  },
   headContainer: {
-    marginBottom: 6,
+    borderBottomWidth: 0.5,
+    paddingVertical: 12,
   },
   headScrollContent: {
-    paddingHorizontal: 10,
-    gap: 14,
+    paddingHorizontal: 12,
+    gap: 16,
   },
   headItem: {
     alignItems: "center",
     width: 68,
+  },
+  yourStoryHead: {
+    borderWidth: 1,
+    borderRadius: 33,
+    padding: 2,
+  },
+  headWrapper: {
+    borderWidth: 2,
+    borderRadius: 31,
+    padding: 2,
+    position: 'relative',
   },
   headAvatar: {
     width: 58,
     height: 58,
     borderRadius: 29,
   },
+  addStoryIcon: {
+    position: "absolute",
+    bottom: -2,
+    right: -2,
+    backgroundColor: "#000000",
+    borderRadius: 8,
+  },
   headName: {
-    fontSize: 13,
-    marginTop: 5,
+    fontSize: 12,
+    marginTop: 6,
     textAlign: "center",
+    fontWeight: "400",
+  },
+  onlineIndicator: {
+    position: "absolute",
+    bottom: 2,
+    right: 2,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    backgroundColor: "#0095F6",
+    borderWidth: 2,
+    borderColor: "#000000",
   },
   unreadBadge: {
     position: "absolute",
@@ -315,53 +409,87 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 5,
     minWidth: 18,
+    height: 18,
     alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2,
+    borderColor: "#000000",
+  },
+  chatCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 0.5,
+  },
+  avatarWrapper: {
+    position: 'relative',
+    borderWidth: 2,
+    borderRadius: 27,
+    padding: 2,
+    marginRight: 12,
+  },
+  avatar: {
+    width: 54,
+    height: 54,
+    borderRadius: 25,
+  },
+  chatContent: {
+    flex: 1,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 4,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  time: {
+    fontSize: 12,
+  },
+  messageRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  lastMessage: {
+    fontSize: 14,
+    flex: 1,
+    marginRight: 8,
   },
   unreadBadgeSmall: {
     backgroundColor: "#FF3B30",
     borderRadius: 10,
     paddingHorizontal: 6,
-    marginLeft: 8,
+    paddingVertical: 2,
+    minWidth: 18,
+    alignItems: "center",
+    justifyContent: "center",
   },
   unreadText: {
     color: "#fff",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "bold",
   },
-  chatCard: {
-    flexDirection: "row",
+  emptyContainer: {
     alignItems: "center",
-    marginHorizontal: 20,
-    marginBottom: 10,
-    borderRadius: 14,
-    padding: 12,
-    elevation: 1,
-  },
-  avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
-    marginRight: 12,
-  },
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  name: {
-    fontSize: 17,
-    fontWeight: "600",
-  },
-  time: {
-    fontSize: 12,
-    color: "#888",
-  },
-  lastMessage: {
-    marginTop: 2,
-    fontSize: 14,
+    justifyContent: "center",
+    paddingTop: 80,
+    paddingHorizontal: 40,
   },
   emptyText: {
-    textAlign: 'center',
-    marginTop: 50,
-    fontSize: 16,
+    fontSize: 18,
+    fontWeight: "600",
+    marginTop: 16,
+    textAlign: "center",
+  },
+  emptySubtext: {
+    fontSize: 14,
+    marginTop: 8,
+    textAlign: "center",
+    lineHeight: 20,
   },
 });

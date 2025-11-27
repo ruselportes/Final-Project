@@ -8,12 +8,15 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  ScrollView
+  ScrollView,
+  StatusBar
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function LoginScreen({ navigation, setIsLoggedIn, setCurrentUser }) {
   const [emailOrUsername, setEmailOrUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleLogin = async () => {
     if (!emailOrUsername || !password) {
@@ -36,32 +39,62 @@ export default function LoginScreen({ navigation, setIsLoggedIn, setCurrentUser 
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <StatusBar barStyle="light-content" backgroundColor="#000000" />
       <ScrollView contentContainerStyle={styles.scrollContainer}>
-        <Text style={styles.title}>Login</Text>
+        {/* Instagram Logo */}
+        <View style={styles.logoContainer}>
+          <Text style={styles.logo}>Instagang</Text>
+        </View>
         
-        <TextInput
-          style={styles.input}
-          placeholder="Email or Username"
-          value={emailOrUsername}
-          onChangeText={setEmailOrUsername}
-          autoCapitalize="none"
-        />
-        
-        <TextInput
-          style={styles.input}
-          placeholder="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-        
-        <TouchableOpacity style={styles.button} onPress={handleLogin}>
-          <Text style={styles.buttonText}>Login</Text>
-        </TouchableOpacity>
-        
-        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.link}>Don't have an account? Register</Text>
-        </TouchableOpacity>
+        {/* Login Form */}
+        <View style={styles.formContainer}>
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              placeholder="Email or Username"
+              placeholderTextColor="#A8A8A8"
+              value={emailOrUsername}
+              onChangeText={setEmailOrUsername}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          </View>
+          
+          <View style={styles.inputContainer}>
+            <TextInput
+              style={styles.input}
+              placeholder="Password"
+              placeholderTextColor="#A8A8A8"
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!showPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            <TouchableOpacity 
+              style={styles.eyeIcon}
+              onPress={() => setShowPassword(!showPassword)}
+            >
+              <Ionicons 
+                name={showPassword ? "eye-off-outline" : "eye-outline"} 
+                size={20} 
+                color="#A8A8A8" 
+              />
+            </TouchableOpacity>
+          </View>
+          
+          <TouchableOpacity style={styles.button} onPress={handleLogin}>
+            <Text style={styles.buttonText}>Log In</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Sign Up Link */}
+        <View style={styles.signupContainer}>
+          <Text style={styles.signupText}>Don't have an account? </Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+            <Text style={styles.signupLink}>Sign up.</Text>
+          </TouchableOpacity>
+        </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -70,43 +103,72 @@ export default function LoginScreen({ navigation, setIsLoggedIn, setCurrentUser 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff'
+    backgroundColor: '#000000'
   },
   scrollContainer: {
     flexGrow: 1,
     justifyContent: 'center',
     padding: 20,
   },
-  title: {
-    fontSize: 32,
-    fontWeight: 'bold',
-    textAlign: 'center',
+  logoContainer: {
+    alignItems: 'center',
     marginBottom: 40,
-    color: '#007AFF'
+  },
+  logo: {
+    fontSize: 42,
+    fontWeight: 'bold',
+    color: '#FFFFFF',
+  },
+  formContainer: {
+    marginBottom: 20,
+  },
+  inputContainer: {
+    position: 'relative',
+    marginBottom: 12,
   },
   input: {
+    backgroundColor: '#262626',
     borderWidth: 1,
-    borderColor: '#ddd',
-    padding: 15,
-    borderRadius: 10,
-    marginBottom: 15,
-    fontSize: 16
+    borderColor: '#363636',
+    padding: 16,
+    borderRadius: 8,
+    fontSize: 16,
+    color: '#FFFFFF',
+    paddingRight: 50, // Space for eye icon
+  },
+  eyeIcon: {
+    position: 'absolute',
+    right: 16,
+    top: 16,
+    padding: 4,
   },
   button: {
-    backgroundColor: '#007AFF',
-    padding: 15,
-    borderRadius: 10,
+    backgroundColor: '#0095F6',
+    padding: 16,
+    borderRadius: 8,
     alignItems: 'center',
-    marginBottom: 15
+    marginTop: 12,
   },
   buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold'
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
   },
-  link: {
-    color: '#007AFF',
-    textAlign: 'center',
-    fontSize: 16
-  }
+  signupContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#262626',
+  },
+  signupText: {
+    color: '#A8A8A8',
+    fontSize: 14,
+  },
+  signupLink: {
+    color: '#0095F6',
+    fontSize: 14,
+    fontWeight: '600',
+  },
 });
